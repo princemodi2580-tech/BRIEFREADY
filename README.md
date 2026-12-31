@@ -34,6 +34,26 @@ Open `http://127.0.0.1:3001`.
 
 ---
 
+## New User Quick Guide
+
+1. **Paste, drop, or click demo:** Paste any client email/chat message, drag and drop a `.txt` / `.md` file into the editor, or click **Try sample now** to jump straight into a live example.
+2. **Inspect Findings:** Click any quote chip to spotlight the exact wording in the original message, search/filter by priority, or select any phrase on the left to add a finding manually.
+3. **Review Brief & Checklist:** Confirm no assumptions were introduced (unresolved items stay **“To be confirmed”**), edit any section inline, and tick the sign-off checkbox before sharing.
+4. **Send Client Questions:** Use **Select all / High only / Clear**, choose **Email**, **WhatsApp / Slack**, or **Bullets Only**, copy the subject or message, and click **Log client reply** once the client responds to update everything together.
+5. **Auto-save:** Both your in-progress pasted request and every review edit are automatically saved locally in your browser so accidental refreshes never lose work.
+
+### Keyboard Shortcuts
+
+| Shortcut | Action |
+| --- | --- |
+| `Ctrl` + `Enter` | Review pasted client request |
+| `Ctrl` + `S` | Save the active draft immediately |
+| `1` – `4` | Switch between Findings, Brief, Checklist, and Questions tabs |
+| `?` | Toggle Keyboard Shortcuts dialog |
+| `Esc` | Close open dialog |
+
+---
+
 ## Automated Tests & Verification
 
 ```bash
