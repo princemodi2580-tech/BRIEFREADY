@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { buildClientMessage } from '../utils/briefBuilder.js';
+import { OnboardingTip } from './OnboardingTip.jsx';
 import { CheckCircleIcon, CopyIcon, EditIcon, PlusIcon } from './Icons.jsx';
 
 export function QuestionsPanel({
@@ -72,6 +73,9 @@ export function QuestionsPanel({
 
   return (
     <div className="panel-body">
+      <OnboardingTip id="questions">
+        Pick a tone (Email, WhatsApp, or Bullets), copy the message, and send it. When the client answers, click <strong>Log client reply</strong> to update everything at once.
+      </OnboardingTip>
       <div className="panel-toolbar">
         <div className="filter-pills" role="group" aria-label="Filter questions by priority">
           {[

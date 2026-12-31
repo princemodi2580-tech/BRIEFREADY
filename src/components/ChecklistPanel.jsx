@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { buildChecklistMarkdown } from '../utils/briefBuilder.js';
+import { OnboardingTip } from './OnboardingTip.jsx';
 import { CheckCircleIcon, CopyIcon, HelpCircleIcon, PlusIcon, QuoteIcon, TrashIcon } from './Icons.jsx';
 
 export function ChecklistPanel({
@@ -74,6 +75,9 @@ export function ChecklistPanel({
 
   return (
     <div className="panel-body">
+      <OnboardingTip id="checklist">
+        Keep confirmed work separate from open gaps. Items in <strong>Unresolved / Blocked Scope</strong> automatically clear once you log a client answer.
+      </OnboardingTip>
       <div className="panel-toolbar">
         <div>
           <strong style={{ fontSize: '14px' }}>Deliverables &amp; Readiness Checklist</strong>

@@ -1361,6 +1361,33 @@ mark.evidence-mark--tension.evidence-mark--active {
   gap: 16px;
 }
 
+.onboarding-tip {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid color-mix(in srgb, var(--accent) 26%, var(--border));
+  background: var(--accent-soft);
+  color: var(--ink-secondary);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.onboarding-tip__icon {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.onboarding-tip__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.onboarding-tip__text strong {
+  color: var(--ink);
+}
+
 /* Filter Toolbar inside panels */
 .panel-toolbar {
   display: flex;

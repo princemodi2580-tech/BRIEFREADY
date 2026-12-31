@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { buildBriefMarkdown, buildBriefPlainText, deriveBriefFields } from '../utils/briefBuilder.js';
 import { downloadFile, slugifyFilename } from '../utils/storage.js';
+import { OnboardingTip } from './OnboardingTip.jsx';
 import { CopyIcon, DownloadIcon, EditIcon, PrinterIcon, QuoteIcon, RotateCcwIcon } from './Icons.jsx';
 
 export function BriefPanel({
@@ -53,6 +54,9 @@ export function BriefPanel({
 
   return (
     <div className="panel-body">
+      <OnboardingTip id="brief">
+        Only confirmed facts appear here — unresolved items stay <strong>“To be confirmed”</strong> until the client answers. Click <strong>Edit</strong> on any row or copy as Markdown.
+      </OnboardingTip>
       <div className="panel-toolbar no-print">
         <div className="hl-toggles" role="group" aria-label="Brief display mode">
           <button

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { OnboardingTip } from './OnboardingTip.jsx';
 import {
   AlertTriangleIcon,
   CheckCircleIcon,
@@ -290,6 +291,9 @@ export function FindingsPanel({
 
   return (
     <div className="panel-body">
+      <OnboardingTip id="findings">
+        Click any <strong>quote chip</strong> to spotlight it on the left. You can also <strong>select text</strong> in the original message to add a finding manually.
+      </OnboardingTip>
       <div className="panel-toolbar">
         <div className="filter-pills" role="group" aria-label="Filter findings by category">
           {[
