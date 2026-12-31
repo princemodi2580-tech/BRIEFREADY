@@ -1388,6 +1388,28 @@ mark.evidence-mark--tension.evidence-mark--active {
   color: var(--ink);
 }
 
+.findings-search-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.search-input-wrap {
+  position: relative;
+  flex: 1 1 220px;
+  min-width: 180px;
+}
+
+.search-input-icon {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ink-muted);
+  pointer-events: none;
+}
+
 /* Filter Toolbar inside panels */
 .panel-toolbar {
   display: flex;

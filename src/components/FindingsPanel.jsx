@@ -8,6 +8,7 @@ import {
   PlusIcon,
   QuoteIcon,
   RotateCcwIcon,
+  SearchIcon,
   TrashIcon,
 } from './Icons.jsx';
 
@@ -22,6 +23,8 @@ export function FindingsPanel({
   onAddMissingItem,
 }) {
   const [filter, setFilter] = useState('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [priorityFilter, setPriorityFilter] = useState('all');
   const [showDismissed, setShowDismissed] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [editDraft, setEditDraft] = useState({ summary: '', note: '' });
@@ -36,9 +39,22 @@ export function FindingsPanel({
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }, [activeFindingId]);
 
-  const confirmed = (review.confirmed || []).filter((c) => showDismissed || !c.dismissed);
-  const unclear = (review.unclear || []).filter((u) => showDismissed || !u.dismissed);
-  const missing = (review.missing || []).filter((m) => showDismissed || !m.dismissed);
+  const matchesSearchAndPriority = (item) => {
+    const q = searchQuery.trim().toLowerCase();
+    if (priorityFilter !== 'all' && (item.priority || 'none') !== priorityFilter) {
+      return false;
+    }
+    if (!q) return true;
+    return [item.summary, item.detail, item.openDecision, item.whyItMatters, item.sourceQuote, item.resolvedAnswer]
+      .filter(Boolean)
+      .some((field) => String(field).toLowerCase().includes(q));
+  };
+
+  const hasActiveSearchOrPriority = Boolean(searchQuery.trim()) || priorityFilter !== 'all';
+
+  const confirmed = (review.confirmed || []).filter((c) => (showDismissed || !c.dismissed) && matchesSearchAndPriority(c));
+  const unclear = (review.unclear || []).filter((u) => (showDismissed || !u.dismissed) && matchesSearchAndPriority(u));
+  const missing = (review.missing || []).filter((m) => (showDismissed || !m.dismissed) && matchesSearchAndPriority(m));
   const confirmedActiveCount = (review.confirmed || []).filter((c) => !c.dismissed).length;
   const unclearOpenCount = (review.unclear || []).filter((u) => !u.dismissed && !u.resolvedAnswer?.trim()).length;
   const missingOpenCount = (review.missing || []).filter((m) => !m.dismissed && !m.resolvedAnswer?.trim()).length;
@@ -333,6 +349,45 @@ export function FindingsPanel({
         </div>
       </div>
 
+      <div className="findings-search-row">
+        <div className="search-input-wrap">
+          <SearchIcon size={14} className="search-input-icon" />
+          <input
+            type="search"
+            className="field-input"
+            style={{ paddingLeft: '32px' }}
+            placeholder="Search findings, quotes, or missing items…"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            aria-label="Search findings"
+          />
+        </div>
+        <select
+          className="field-select"
+          style={{ width: 'auto', minWidth: '132px' }}
+          value={priorityFilter}
+          onChange={(e) => setPriorityFilter(e.target.value)}
+          aria-label="Filter findings by priority"
+        >
+          <option value="all">All priorities</option>
+          <option value="high">High priority</option>
+          <option value="medium">Medium priority</option>
+          <option value="low">Low priority</option>
+        </select>
+        {hasActiveSearchOrPriority && (
+          <button
+            type="button"
+            className="btn btn--subtle btn--sm"
+            onClick={() => {
+              setSearchQuery('');
+              setPriorityFilter('all');
+            }}
+          >
+            Clear filters
+          </button>
+        )}
+      </div>
+
       {addingMissing && (
         <form className="inline-form" onSubmit={submitNewMissing}>
           <strong style={{ fontSize: '13px' }}>Add a missing decision manually</strong>
@@ -421,12 +476,30 @@ export function FindingsPanel({
           </div>
           {missing.length === 0 ? (
             <p className="muted" style={{ padding: '6px 2px' }}>
-              No major missing decisions flagged.
+              {hasActiveSearchOrPriority ? 'No missing decisions match your filter.' : 'No major missing decisions flagged.'}
             </p>
           ) : (
             missing.map((item) => renderCard(item, 'missing'))
           )}
         </section>
+      )}
+
+      {hasActiveSearchOrPriority && confirmed.length === 0 && unclear.length === 0 && missing.length === 0 && (
+        <div className="card empty-state" style={{ padding: '24px' }}>
+          <h3>No findings match “{searchQuery || priorityFilter}”</h3>
+          <p>Try a shorter keyword or reset your priority filter.</p>
+          <button
+            type="button"
+            className="btn btn--sm"
+            onClick={() => {
+              setSearchQuery('');
+              setPriorityFilter('all');
+              setFilter('all');
+            }}
+          >
+            Clear all filters
+          </button>
+        </div>
       )}
 
       {review.rejectedFindings?.length > 0 && (
