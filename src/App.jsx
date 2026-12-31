@@ -11,8 +11,10 @@ import { SAMPLE_REQUESTS as FALLBACK_SAMPLES } from './utils/samples.js';
 import {
   clearLocalDrafts,
   deleteDraftOnServer,
+  loadInputDraft,
   loadLocalDrafts,
   loadTheme,
+  saveInputDraft,
   saveLocalDrafts,
   saveTheme,
   syncDraftToServer,
@@ -29,7 +31,7 @@ export default function App() {
   const [storageStatus, setStorageStatus] = useState({ mode: 'local_only', connected: false });
   const [engineStatus, setEngineStatus] = useState(null);
 
-  const [requestText, setRequestText] = useState('');
+  const [requestText, setRequestText] = useState(loadInputDraft);
   const [review, setReview] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -38,6 +40,8 @@ export default function App() {
   const [drafts, setDrafts] = useState(loadLocalDrafts);
   const [toast, setToast] = useState(null);
   const toastTimerRef = useRef(null);
+  const autosaveTimerRef = useRef(null);
+  const lastAutosavedRef = useRef(null);
 
   // Apply theme to document
   useEffect(() => {
@@ -78,6 +82,32 @@ export default function App() {
   useEffect(() => {
     saveLocalDrafts(drafts);
   }, [drafts]);
+
+  // Persist in-progress pasted request text so accidental refreshes never lose work
+  useEffect(() => {
+    const t = setTimeout(() => saveInputDraft(requestText), 300);
+    return () => clearTimeout(t);
+  }, [requestText]);
+
+  // Auto-save active review into local Drafts (debounced 900ms after edits)
+  useEffect(() => {
+    if (!review) return;
+    if (lastAutosavedRef.current === review.updatedAt) return;
+    if (autosaveTimerRef.current) clearTimeout(autosaveTimerRef.current);
+    autosaveTimerRef.current = setTimeout(() => {
+      lastAutosavedRef.current = review.updatedAt;
+      setDrafts((prev) => {
+        const exists = prev.some((d) => d.id === review.id);
+        return exists
+          ? [review, ...prev.filter((d) => d.id !== review.id)]
+          : [review, ...prev];
+      });
+      setSavedIndicator('Auto-saved locally');
+    }, 900);
+    return () => {
+      if (autosaveTimerRef.current) clearTimeout(autosaveTimerRef.current);
+    };
+  }, [review]);
 
   const showToast = useCallback((message, actionLabel = null, onAction = null) => {
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
@@ -140,7 +170,7 @@ export default function App() {
         briefOverrides: {},
       };
       setReview(newReview);
-      setSavedIndicator('Unsaved draft');
+      setSavedIndicator('Auto-saving…');
       setPage('workspace');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch {
@@ -179,9 +209,10 @@ export default function App() {
   const handleOpenDraft = (id) => {
     const found = drafts.find((d) => d.id === id);
     if (!found) return;
+    lastAutosavedRef.current = found.updatedAt;
     setReview(found);
     setRequestText(found.originalText || '');
-    setSavedIndicator('Loaded from saved drafts');
+    setSavedIndicator('Auto-saved locally');
     setPage('workspace');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };

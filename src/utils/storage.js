@@ -5,6 +5,24 @@
 
 const DRAFTS_KEY = 'briefready_drafts_v1';
 const THEME_KEY = 'briefready_theme_v1';
+const INPUT_DRAFT_KEY = 'briefready_input_draft_v1';
+
+export function loadInputDraft() {
+  try {
+    return localStorage.getItem(INPUT_DRAFT_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
+export function saveInputDraft(text) {
+  try {
+    if (text && text.trim()) localStorage.setItem(INPUT_DRAFT_KEY, text.slice(0, 20000));
+    else localStorage.removeItem(INPUT_DRAFT_KEY);
+  } catch {
+    // ignore storage errors
+  }
+}
 
 export function loadLocalDrafts() {
   try {
