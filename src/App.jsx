@@ -105,12 +105,16 @@ export default function App() {
     [showToast],
   );
 
-  // Main Analyze Action
-  const handleAnalyze = async () => {
-    const trimmed = requestText.trim();
+  // Main Analyze Action (accepts optional override text for instant one-click demo)
+  const handleAnalyze = async (overrideText) => {
+    const textToAnalyze = typeof overrideText === 'string' ? overrideText : requestText;
+    const trimmed = textToAnalyze.trim();
     if (trimmed.length < 8) {
       setError('Please paste at least 8 characters describing the project request.');
       return;
+    }
+    if (typeof overrideText === 'string') {
+      setRequestText(overrideText);
     }
     setLoading(true);
     setError('');
@@ -118,7 +122,7 @@ export default function App() {
       const res = await fetch('/api/analyze', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: requestText }),
+        body: JSON.stringify({ text: textToAnalyze }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -515,7 +519,8 @@ export default function App() {
               setRequestText(val);
               if (error) setError('');
             }}
-            onAnalyze={handleAnalyze}
+            onAnalyze={() => handleAnalyze()}
+            onTryDemo={(sampleText) => handleAnalyze(sampleText)}
             loading={loading}
             error={error}
             samples={samples}

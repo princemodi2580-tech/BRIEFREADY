@@ -26,6 +26,7 @@ export function InputView({
   requestText,
   onChangeText,
   onAnalyze,
+  onTryDemo,
   loading,
   error,
   samples,
@@ -258,6 +259,17 @@ export function InputView({
           </span>
 
           <div className="composer-buttons">
+            {!requestText.trim() && samples.length > 0 && onTryDemo && (
+              <button
+                type="button"
+                className="btn btn--lg"
+                onClick={() => onTryDemo(samples[0].text)}
+                disabled={loading}
+              >
+                <SparkIcon size={15} />
+                Try sample now
+              </button>
+            )}
             <button
               type="button"
               className="btn btn--primary btn--lg"
