@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   AlertTriangleIcon,
   ArrowRightIcon,
@@ -8,6 +8,7 @@ import {
   LockIcon,
   SparkIcon,
   TrashIcon,
+  UploadIcon,
 } from './Icons.jsx';
 
 const MAX_CHARS = 20000;
@@ -36,6 +37,49 @@ export function InputView({
   const wordCount = requestText.trim() ? requestText.trim().split(/\s+/).length : 0;
   const overLimit = charCount > MAX_CHARS;
   const [hideQuickstart, setHideQuickstart] = useState(readHideQuickstart);
+  const [draggingFile, setDraggingFile] = useState(false);
+  const [fileNotice, setFileNotice] = useState('');
+  const [fileError, setFileError] = useState('');
+  const fileInputRef = useRef(null);
+
+  const loadUploadedFile = async (file) => {
+    if (!file) return;
+    setFileError('');
+    setFileNotice('');
+    const lower = file.name.toLowerCase();
+    const isTextType =
+      lower.endsWith('.txt') ||
+      lower.endsWith('.md') ||
+      lower.endsWith('.markdown') ||
+      file.type.startsWith('text/');
+    if (!isTextType) {
+      setFileError(`Unsupported file "${file.name}". Please upload a .txt or .md file.`);
+      return;
+    }
+    try {
+      const content = await file.text();
+      if (!content.trim()) {
+        setFileError(`"${file.name}" appears to be empty.`);
+        return;
+      }
+      if (content.length > MAX_CHARS) {
+        onChangeText(content.slice(0, MAX_CHARS));
+        setFileNotice(`Loaded first ${MAX_CHARS.toLocaleString()} characters from "${file.name}".`);
+      } else {
+        onChangeText(content);
+        setFileNotice(`Loaded "${file.name}" (${content.trim().split(/\s+/).length} words).`);
+      }
+    } catch {
+      setFileError(`Could not read "${file.name}". Please paste its text instead.`);
+    }
+  };
+
+  const handleDrop = (e) => {
+    e.preventDefault();
+    setDraggingFile(false);
+    const file = e.dataTransfer?.files?.[0];
+    if (file) loadUploadedFile(file);
+  };
 
   const toggleQuickstart = (hide) => {
     setHideQuickstart(hide);
@@ -117,12 +161,44 @@ export function InputView({
         </div>
       )}
 
-      <section className="card composer-card" aria-label="Client project request input">
+      <section
+        className={`card composer-card ${draggingFile ? 'composer-card--drag' : ''}`}
+        aria-label="Client project request input"
+        onDragOver={(e) => {
+          e.preventDefault();
+          if (!draggingFile) setDraggingFile(true);
+        }}
+        onDragLeave={(e) => {
+          if (e.currentTarget === e.target || !e.currentTarget.contains(e.relatedTarget)) {
+            setDraggingFile(false);
+          }
+        }}
+        onDrop={handleDrop}
+      >
         <div className="composer-card__top">
           <label htmlFor="client-request-input" className="composer-label">
             Paste one client project request
           </label>
           <div className="composer-meta">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".txt,.md,.markdown,text/plain,text/markdown"
+              className="sr-only"
+              onChange={(e) => {
+                loadUploadedFile(e.target.files?.[0]);
+                e.target.value = '';
+              }}
+            />
+            <button
+              type="button"
+              className="btn btn--subtle btn--sm"
+              onClick={() => fileInputRef.current?.click()}
+              aria-label="Upload a text or markdown file"
+            >
+              <UploadIcon size={13} />
+              Upload .txt / .md
+            </button>
             <span className="mono">
               {wordCount} {wordCount === 1 ? 'word' : 'words'} · {charCount.toLocaleString()}/{MAX_CHARS.toLocaleString()} chars
             </span>
@@ -130,7 +206,11 @@ export function InputView({
               <button
                 type="button"
                 className="btn btn--subtle btn--sm"
-                onClick={() => onChangeText('')}
+                onClick={() => {
+                  onChangeText('');
+                  setFileNotice('');
+                  setFileError('');
+                }}
                 aria-label="Clear pasted text"
               >
                 <TrashIcon size={13} />
@@ -144,18 +224,29 @@ export function InputView({
           id="client-request-input"
           className="composer-textarea"
           value={requestText}
-          onChange={(e) => onChangeText(e.target.value)}
+          onChange={(e) => {
+            onChangeText(e.target.value);
+            if (fileNotice) setFileNotice('');
+            if (fileError) setFileError('');
+          }}
           onKeyDown={handleKeyDown}
-          placeholder='Example: "Build a modern website quickly for my clothing business so customers can see products and buy them."'
+          placeholder='Paste an email or chat message — or drag and drop a .txt / .md file here.'
           maxLength={MAX_CHARS + 500}
-          aria-invalid={Boolean(error || overLimit)}
+          aria-invalid={Boolean(error || fileError || overLimit)}
         />
 
-        {(error || overLimit) && (
+        {fileNotice && !fileError && (
+          <div className="composer-notice" role="status">
+            <CheckCircleIcon size={14} />
+            <span>{fileNotice}</span>
+          </div>
+        )}
+
+        {(error || fileError || overLimit) && (
           <div className="composer-error" role="alert">
             <AlertTriangleIcon size={15} />
             <span>
-              {error || `Request exceeds the ${MAX_CHARS.toLocaleString()} character limit. Trim unrelated email history to continue.`}
+              {error || fileError || `Request exceeds the ${MAX_CHARS.toLocaleString()} character limit. Trim unrelated email history to continue.`}
             </span>
           </div>
         )}
