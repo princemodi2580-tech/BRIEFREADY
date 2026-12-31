@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   AlertTriangleIcon,
   ArrowRightIcon,
@@ -10,6 +11,15 @@ import {
 } from './Icons.jsx';
 
 const MAX_CHARS = 20000;
+const QUICKSTART_KEY = 'briefready_hide_quickstart_v1';
+
+function readHideQuickstart() {
+  try {
+    return localStorage.getItem(QUICKSTART_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
 
 export function InputView({
   requestText,
@@ -25,6 +35,17 @@ export function InputView({
   const charCount = requestText.length;
   const wordCount = requestText.trim() ? requestText.trim().split(/\s+/).length : 0;
   const overLimit = charCount > MAX_CHARS;
+  const [hideQuickstart, setHideQuickstart] = useState(readHideQuickstart);
+
+  const toggleQuickstart = (hide) => {
+    setHideQuickstart(hide);
+    try {
+      if (hide) localStorage.setItem(QUICKSTART_KEY, '1');
+      else localStorage.removeItem(QUICKSTART_KEY);
+    } catch {
+      // ignore storage errors
+    }
+  };
 
   const handleKeyDown = (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && !loading) {
@@ -49,6 +70,52 @@ export function InputView({
           “To be confirmed” instead of guessing.
         </p>
       </section>
+
+      {!hideQuickstart ? (
+        <section className="card quickstart-strip" aria-label="First-time quick start guide">
+          <div className="quickstart-steps">
+            <div className="quickstart-step">
+              <span className="quickstart-num">1</span>
+              <span>
+                <strong>Paste or pick a sample</strong>
+                <small>Works with emails, WhatsApp, or Slack notes</small>
+              </span>
+            </div>
+            <div className="quickstart-step">
+              <span className="quickstart-num">2</span>
+              <span>
+                <strong>Check highlighted quotes</strong>
+                <small>Every finding traces to exact client wording</small>
+              </span>
+            </div>
+            <div className="quickstart-step">
+              <span className="quickstart-num">3</span>
+              <span>
+                <strong>Copy brief &amp; questions</strong>
+                <small>Send only what’s unclear before estimating</small>
+              </span>
+            </div>
+          </div>
+          <button
+            type="button"
+            className="btn btn--subtle btn--sm"
+            onClick={() => toggleQuickstart(true)}
+            aria-label="Dismiss quick start guide"
+          >
+            Got it
+          </button>
+        </section>
+      ) : (
+        <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '-18px' }}>
+          <button
+            type="button"
+            className="footer-link"
+            onClick={() => toggleQuickstart(false)}
+          >
+            Show quick guide
+          </button>
+        </div>
+      )}
 
       <section className="card composer-card" aria-label="Client project request input">
         <div className="composer-card__top">
