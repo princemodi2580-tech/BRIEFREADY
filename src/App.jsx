@@ -494,6 +494,18 @@ export default function App() {
     }));
   };
 
+  const handleBulkSelectQuestions = (mode) => {
+    updateReview((prev) => ({
+      ...prev,
+      questions: (prev.questions || []).map((q) => {
+        if (mode === 'all') return { ...q, selected: true };
+        if (mode === 'none') return { ...q, selected: false };
+        if (mode === 'high') return { ...q, selected: q.priority === 'high' };
+        return q;
+      }),
+    }));
+  };
+
   const handleEditQuestion = (id, text) => {
     updateReview((prev) => ({
       ...prev,
@@ -588,6 +600,7 @@ export default function App() {
             onAddManualChecklistItem={handleAddManualChecklistItem}
             onDeleteChecklistItem={handleDeleteChecklistItem}
             onToggleQuestion={handleToggleQuestion}
+            onBulkSelectQuestions={handleBulkSelectQuestions}
             onEditQuestion={handleEditQuestion}
             onAddCustomQuestion={handleAddCustomQuestion}
             onResolveFromQuestion={handleResolveFromQuestion}

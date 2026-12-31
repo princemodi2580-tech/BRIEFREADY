@@ -6,6 +6,7 @@ import { CheckCircleIcon, CopyIcon, EditIcon, PlusIcon } from './Icons.jsx';
 export function QuestionsPanel({
   review,
   onToggleQuestion,
+  onBulkSelectQuestions,
   onEditQuestion,
   onAddCustomQuestion,
   onResolveFromQuestion,
@@ -95,9 +96,36 @@ export function QuestionsPanel({
           ))}
         </div>
 
-        <span className="muted">
-          <strong>{selectedOpenQuestions.length}</strong> selected to send
-        </span>
+        <div className="inline-action-row">
+          <span className="muted">
+            <strong>{selectedOpenQuestions.length}</strong> selected
+          </span>
+          {onBulkSelectQuestions && (
+            <>
+              <button
+                type="button"
+                className="btn btn--subtle btn--sm"
+                onClick={() => onBulkSelectQuestions('all')}
+              >
+                Select all
+              </button>
+              <button
+                type="button"
+                className="btn btn--subtle btn--sm"
+                onClick={() => onBulkSelectQuestions('high')}
+              >
+                High only
+              </button>
+              <button
+                type="button"
+                className="btn btn--subtle btn--sm"
+                onClick={() => onBulkSelectQuestions('none')}
+              >
+                Clear
+              </button>
+            </>
+          )}
+        </div>
       </div>
 
       {/* Live Ready-to-Send Composer */}
@@ -119,15 +147,31 @@ export function QuestionsPanel({
               </button>
             ))}
           </div>
-          <button
-            type="button"
-            className="btn btn--primary btn--sm"
-            disabled={selectedOpenQuestions.length === 0}
-            onClick={() => onCopy(messagePreview, `Copied ${selectedOpenQuestions.length} client question(s)`)}
-          >
-            <CopyIcon size={13} />
-            Copy Message
-          </button>
+          <div className="inline-action-row">
+            {tone === 'email' && selectedOpenQuestions.length > 0 && (
+              <button
+                type="button"
+                className="btn btn--sm"
+                onClick={() =>
+                  onCopy(
+                    `Quick questions to confirm scope: ${review.projectTitle || 'your project'}`,
+                    'Email subject line copied',
+                  )
+                }
+              >
+                Copy subject
+              </button>
+            )}
+            <button
+              type="button"
+              className="btn btn--primary btn--sm"
+              disabled={selectedOpenQuestions.length === 0}
+              onClick={() => onCopy(messagePreview, `Copied ${selectedOpenQuestions.length} client question(s)`)}
+            >
+              <CopyIcon size={13} />
+              Copy Message
+            </button>
+          </div>
         </div>
         {selectedOpenQuestions.length === 0 ? (
           <div style={{ padding: '14px' }} className="muted">

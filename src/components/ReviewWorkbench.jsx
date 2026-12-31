@@ -36,6 +36,7 @@ export function ReviewWorkbench({
   onAddManualChecklistItem,
   onDeleteChecklistItem,
   onToggleQuestion,
+  onBulkSelectQuestions,
   onEditQuestion,
   onAddCustomQuestion,
   onResolveFromQuestion,
@@ -324,6 +325,7 @@ export function ReviewWorkbench({
               <QuestionsPanel
                 review={review}
                 onToggleQuestion={onToggleQuestion}
+                onBulkSelectQuestions={onBulkSelectQuestions}
                 onEditQuestion={onEditQuestion}
                 onAddCustomQuestion={onAddCustomQuestion}
                 onResolveFromQuestion={onResolveFromQuestion}
