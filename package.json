@@ -1,0 +1,29 @@
+{
+  "name": "briefready",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Evidence-grounded project brief reviewer that separates Confirmed, Unclear, and Missing requirements from pasted client requests.",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/dev.js",
+    "dev:client": "vite",
+    "dev:server": "node server/index.js",
+    "build": "vite build",
+    "start": "node server/index.js",
+    "test:python": "python -m unittest discover -s analyzer -p \"test_*.py\" -v",
+    "test:verify": "node server/verify.js",
+    "test": "npm run test:python && npm run test:verify"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.5.0",
+    "vite": "^6.3.5"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
