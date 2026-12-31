@@ -46,6 +46,15 @@ export function ReviewWorkbench({
   const [activeFindingId, setActiveFindingId] = useState(null);
 
   const stats = useMemo(() => computeLiveStats(review), [review]);
+  const selectedQuestionsCount = (review.questions || []).filter((q) => q.selected !== false).length;
+  const checklistDoneCount = (review.checklist?.confirmed || []).filter((c) => c.checked).length;
+
+  const workflowSteps = [
+    { id: 'findings', num: 1, title: 'Inspect Findings', hint: `${stats.confirmedCount} quoted · ${stats.missingCount} missing`, done: activeTab !== 'findings' },
+    { id: 'brief', num: 2, title: 'Review Brief', hint: review.reviewedByHuman ? 'Signed off' : `${stats.unresolvedBriefCount} TBC fields`, done: Boolean(review.reviewedByHuman) },
+    { id: 'checklist', num: 3, title: 'Check Deliverables', hint: checklistDoneCount > 0 ? `${checklistDoneCount} checked` : 'Confirmed only', done: checklistDoneCount > 0 },
+    { id: 'questions', num: 4, title: 'Send Questions', hint: `${selectedQuestionsCount} ready to copy`, done: stats.followUpCount > 0 },
+  ];
 
   const handleSelectFinding = (findingId) => {
     setActiveFindingId(findingId);
@@ -101,6 +110,31 @@ export function ReviewWorkbench({
           </button>
         </div>
       </div>
+
+      {/* Guided 4-step workflow stepper */}
+      <nav className="stepper-bar no-print" aria-label="Review workflow steps">
+        {workflowSteps.map((step) => {
+          const isCurrent = activeTab === step.id;
+          return (
+            <button
+              key={step.id}
+              type="button"
+              className={`stepper-item ${isCurrent ? 'stepper-item--active' : ''} ${step.done && !isCurrent ? 'stepper-item--done' : ''}`}
+              onClick={() => {
+                setActiveTab(step.id);
+                setMobilePane('review');
+              }}
+              aria-current={isCurrent ? 'step' : undefined}
+            >
+              <span className="stepper-item__num">{step.done && !isCurrent ? '✓' : step.num}</span>
+              <span className="stepper-item__text">
+                <strong>{step.title}</strong>
+                <small>{step.hint}</small>
+              </span>
+            </button>
+          );
+        })}
+      </nav>
 
       {/* Transparent Evidence Metrics Strip (matches proposal Round 3 measures!) */}
       <div className="metrics-strip no-print" role="region" aria-label="Review evidence summary">

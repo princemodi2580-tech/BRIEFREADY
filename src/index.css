@@ -985,6 +985,88 @@ a {
   flex-wrap: wrap;
 }
 
+/* Guided Workflow Stepper */
+.stepper-bar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.stepper-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.stepper-item:hover {
+  border-color: var(--accent);
+  background: var(--surface-hover);
+}
+
+.stepper-item--active {
+  border-color: var(--brand);
+  background: var(--accent-soft);
+}
+
+.stepper-item--done {
+  border-color: var(--confirmed-border);
+}
+
+.stepper-item__num {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-subtle);
+  color: var(--ink-secondary);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.stepper-item--active .stepper-item__num {
+  background: var(--brand);
+  color: var(--brand-ink);
+}
+
+.stepper-item--done .stepper-item__num {
+  background: var(--confirmed);
+  color: #ffffff;
+}
+
+.stepper-item__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.stepper-item__text strong {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stepper-item__text small {
+  font-size: 11px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /* Metrics / Evidence Strip */
 .metrics-strip {
   display: grid;
@@ -1998,6 +2080,9 @@ mark.evidence-mark--tension.evidence-mark--active {
     display: none;
   }
   .metrics-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .stepper-bar {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .metrics-strip .metric-box:last-child {
