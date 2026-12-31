@@ -1,6 +1,6 @@
 import { FileTextIcon, FolderIcon, HelpCircleIcon, MoonIcon, ShieldCheckIcon, SunIcon } from './Icons.jsx';
 
-export function Header({ page, onNavigate, draftsCount, theme, onToggleTheme, storageStatus }) {
+export function Header({ page, onNavigate, draftsCount, theme, onToggleTheme, onOpenShortcuts, storageStatus }) {
   const isMongo = storageStatus?.mode === 'mongodb' && storageStatus?.connected;
 
   return (
@@ -80,6 +80,16 @@ export function Header({ page, onNavigate, draftsCount, theme, onToggleTheme, st
             <span className={`storage-dot ${isMongo ? '' : 'storage-dot--local'}`} />
             {isMongo ? 'MongoDB synced' : 'Saved locally'}
           </span>
+
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={onOpenShortcuts}
+            aria-label="Keyboard shortcuts"
+            title="Keyboard shortcuts (?)"
+          >
+            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '14px', fontWeight: 700 }}>?</span>
+          </button>
 
           <button
             type="button"

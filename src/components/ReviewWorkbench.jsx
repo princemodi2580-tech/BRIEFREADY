@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { computeLiveStats } from '../utils/briefBuilder.js';
 import { BriefPanel } from './BriefPanel.jsx';
 import { ChecklistPanel } from './ChecklistPanel.jsx';
@@ -45,6 +45,22 @@ export function ReviewWorkbench({
   const [activeTab, setActiveTab] = useState('findings');
   const [mobilePane, setMobilePane] = useState('review'); // 'source' | 'review'
   const [activeFindingId, setActiveFindingId] = useState(null);
+
+  // Number keys 1-4 switch review tabs when not typing inside a form field
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || document.activeElement?.isContentEditable) return;
+      const map = { '1': 'findings', '2': 'brief', '3': 'checklist', '4': 'questions' };
+      if (map[e.key]) {
+        setActiveTab(map[e.key]);
+        setMobilePane('review');
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   const stats = useMemo(() => computeLiveStats(review), [review]);
   const selectedQuestionsCount = (review.questions || []).filter((q) => q.selected !== false).length;

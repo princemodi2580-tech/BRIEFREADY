@@ -5,6 +5,7 @@ import { Header } from './components/Header.jsx';
 import { HowItWorksView } from './components/HowItWorksView.jsx';
 import { InputView } from './components/InputView.jsx';
 import { ReviewWorkbench } from './components/ReviewWorkbench.jsx';
+import { ShortcutsModal } from './components/ShortcutsModal.jsx';
 import { Toast } from './components/Toast.jsx';
 import { TrustPrivacyView } from './components/TrustPrivacyView.jsx';
 import { SAMPLE_REQUESTS as FALLBACK_SAMPLES } from './utils/samples.js';
@@ -38,6 +39,7 @@ export default function App() {
   const [savedIndicator, setSavedIndicator] = useState('');
 
   const [drafts, setDrafts] = useState(loadLocalDrafts);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [toast, setToast] = useState(null);
   const toastTimerRef = useRef(null);
   const autosaveTimerRef = useRef(null);
@@ -189,6 +191,29 @@ export default function App() {
     });
     setSavedIndicator('Unsaved changes');
   }, []);
+
+  // Keyboard shortcuts: '?' toggles help modal, Esc closes it, Ctrl+S saves active draft
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape' && shortcutsOpen) {
+        setShortcutsOpen(false);
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && review) {
+        e.preventDefault();
+        handleSaveDraft();
+        return;
+      }
+      if (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const tag = document.activeElement?.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || document.activeElement?.isContentEditable) return;
+        e.preventDefault();
+        setShortcutsOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  });
 
   // Drafts Management
   const handleSaveDraft = async () => {
@@ -551,6 +576,7 @@ export default function App() {
         draftsCount={drafts.length}
         theme={theme}
         onToggleTheme={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
+        onOpenShortcuts={() => setShortcutsOpen(true)}
         storageStatus={storageStatus}
       />
 
@@ -639,6 +665,7 @@ export default function App() {
       </main>
 
       <Footer onNavigate={(next) => setPage(next)} />
+      <ShortcutsModal open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
       <Toast toast={toast} onDismiss={() => setToast(null)} />
     </div>
   );
